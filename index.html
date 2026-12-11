@@ -27,9 +27,54 @@
     text-transform: uppercase;
     letter-spacing: 0.02em;
   }
+  /* YouTube player for the sound. It stays visible in the corner, as YouTube's embed rules require. */
+  #yt {
+    position: fixed;
+    right: 10px;
+    bottom: 10px;
+  }
 </style>
 </head>
 <body>
   <h1>ROOM 4 DEEZ NUTS IN YOUR MOUTH</h1>
+  <div id="yt"></div>
+
+  <script>
+    const VIDEO_ID = '66I78hXXwvk';
+    let player;
+    let ready = false;
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('yt', {
+        width: 200,
+        height: 200,
+        videoId: VIDEO_ID,
+        playerVars: { autoplay: 1, loop: 1, playlist: VIDEO_ID, controls: 0, playsinline: 1, rel: 0 },
+        events: {
+          onReady: () => {
+            ready = true;
+            // Try to play with sound right away. Most browsers block this
+            // until the visitor interacts, so the listeners below retry.
+            player.unMute();
+            player.setVolume(100);
+            player.playVideo();
+          }
+        }
+      });
+    }
+
+    // The first click, key press or touch anywhere turns the sound on.
+    function unlock() {
+      if (!ready) return;
+      player.unMute();
+      player.setVolume(100);
+      player.playVideo();
+      ['click', 'keydown', 'touchstart', 'pointerdown'].forEach(e =>
+        window.removeEventListener(e, unlock));
+    }
+    ['click', 'keydown', 'touchstart', 'pointerdown'].forEach(e =>
+      window.addEventListener(e, unlock));
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>
